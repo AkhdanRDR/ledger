@@ -5,13 +5,15 @@ import {
   Download,
   FileSpreadsheet,
   LayoutDashboard,
+  Pencil,
   Plus,
   Target,
   Trash2,
   Upload,
 } from 'lucide-react';
-import { db, seedDefaults } from './db/ledgerDb';
+import { db, seedDefaults, type Account } from './db/ledgerDb';
 import { TransactionModal } from './components/TransactionModal';
+import { WalletModal } from './components/WalletModal';
 import { ExpenseChart } from './components/ExpenseChart';
 import { MonthYearPicker } from './components/MonthYearPicker';
 import { exportCSV, exportJSON, importJSON } from './utils/backup';
@@ -22,6 +24,8 @@ type Tab = 'overview' | 'report' | 'goals';
 export default function App() {
   const [tab, setTab] = useState<Tab>('overview');
   const [modalOpen, setModalOpen] = useState(false);
+  const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [editingWallet, setEditingWallet] = useState<Account | null>(null);
   const [monthFilter, setMonthFilter] = useState(currentMonth());
   const [categoryFilter, setCategoryFilter] = useState<number | 'all'>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -179,15 +183,47 @@ export default function App() {
           {tab === 'overview' && (
             <>
               {/* Saldo per Akun */}
-              <section className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {accounts.map((acc) => (
-                  <div key={acc.id} className="rounded-[8px] border border-border-subtle bg-bg-elevated px-4 py-3">
-                    <span className="hud-label">{acc.name}</span>
-                    <p className="telemetry-value mt-1 text-sm text-text-primary">
-                      {formatIDR(accountBalances.get(acc.id!) ?? 0)}
-                    </p>
-                  </div>
-                ))}
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="hud-label">WALLETS</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingWallet(null);
+                      setWalletModalOpen(true);
+                    }}
+                    className="flex items-center gap-1 rounded-[6px] border border-border-default bg-bg-elevated px-2.5 py-1 text-[11px] text-text-secondary transition hover:border-accent-blue/50 hover:text-accent-blue"
+                  >
+                    <Plus size={12} /> Dompet
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {accounts.map((acc) => (
+                    <div
+                      key={acc.id}
+                      className="group relative rounded-[8px] border border-border-subtle bg-bg-elevated px-4 py-3 transition hover:border-border-default"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="hud-label truncate">{acc.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingWallet(acc);
+                            setWalletModalOpen(true);
+                          }}
+                          className="rounded p-0.5 text-text-muted opacity-0 transition group-hover:opacity-100 hover:bg-bg-interactive hover:text-text-primary focus:opacity-100"
+                          title={`Edit ${acc.name}`}
+                          aria-label={`Edit ${acc.name}`}
+                        >
+                          <Pencil size={12} />
+                        </button>
+                      </div>
+                      <p className="telemetry-value mt-1 text-sm text-text-primary">
+                        {formatIDR(accountBalances.get(acc.id!) ?? 0)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </section>
 
               {/* Filter & Riwayat Transaksi */}
@@ -371,6 +407,12 @@ export default function App() {
         onClose={() => setModalOpen(false)}
         accounts={accounts}
         categories={categories}
+      />
+
+      <WalletModal
+        open={walletModalOpen}
+        wallet={editingWallet}
+        onClose={() => setWalletModalOpen(false)}
       />
     </div>
   );
