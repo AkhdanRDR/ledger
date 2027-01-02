@@ -13,6 +13,7 @@ import {
 import { db, seedDefaults } from './db/ledgerDb';
 import { TransactionModal } from './components/TransactionModal';
 import { ExpenseChart } from './components/ExpenseChart';
+import { MonthYearPicker } from './components/MonthYearPicker';
 import { exportCSV, exportJSON, importJSON } from './utils/backup';
 import { currentMonth, formatIDR } from './utils/format';
 
@@ -155,12 +156,7 @@ export default function App() {
               {formatIDR(netBalance)}
             </p>
           </div>
-          <input
-            type="month"
-            value={monthFilter}
-            onChange={(e) => setMonthFilter(e.target.value)}
-            className="telemetry-value rounded-[6px] border border-border-default bg-bg-elevated px-2.5 py-1.5 text-xs text-text-primary outline-none focus:border-accent-blue/60"
-          />
+          <MonthYearPicker value={monthFilter} onChange={setMonthFilter} />
         </header>
 
         <div className="mx-auto w-full max-w-5xl space-y-5 p-4 md:p-6">
