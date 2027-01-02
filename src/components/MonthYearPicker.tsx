@@ -23,10 +23,6 @@ export function MonthYearPicker({ value, onChange }: Props) {
   const [viewYear, setViewYear] = useState(selectedYear);
 
   useEffect(() => {
-    setViewYear(selectedYear);
-  }, [selectedYear, open]);
-
-  useEffect(() => {
     if (!open) return;
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -72,7 +68,10 @@ export function MonthYearPicker({ value, onChange }: Props) {
 
       <button
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setViewYear(selectedYear);
+          setOpen((prev) => !prev);
+        }}
         className="telemetry-value flex h-8 items-center gap-2 rounded-[6px] border border-border-default bg-bg-elevated px-3 text-xs text-text-primary transition hover:border-accent-blue/60 focus:border-accent-blue/60 focus:outline-none"
         aria-haspopup="dialog"
         aria-expanded={open}

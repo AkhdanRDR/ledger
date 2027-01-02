@@ -28,12 +28,6 @@ export function CategoryCombobox({ type, categories, value, onChange }: Props) {
   const selectedCategory = categories.find((c) => c.id === value);
 
   useEffect(() => {
-    if (!open) {
-      setQuery(selectedCategory?.name ?? '');
-    }
-  }, [selectedCategory?.name, open]);
-
-  useEffect(() => {
     if (!open) return;
     function handleClickOutside(e: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -102,7 +96,7 @@ export function CategoryCombobox({ type, categories, value, onChange }: Props) {
         <input
           ref={inputRef}
           type="text"
-          value={query}
+          value={open ? query : (selectedCategory?.name ?? '')}
           onFocus={() => {
             setOpen(true);
             setQuery('');

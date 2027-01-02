@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 import { db, type Account, type SavingsGoal } from '../db/ledgerDb';
 import { formatIDR } from '../utils/format';
@@ -11,16 +11,31 @@ interface Props {
 }
 
 export function GoalDepositModal({ goal, accounts, accountBalances, onClose }: Props) {
+  if (!goal) return null;
+  return (
+    <GoalDepositForm
+      key={goal.id}
+      goal={goal}
+      accounts={accounts}
+      accountBalances={accountBalances}
+      onClose={onClose}
+    />
+  );
+}
+
+function GoalDepositForm({
+  goal,
+  accounts,
+  accountBalances,
+  onClose,
+}: {
+  goal: SavingsGoal;
+  accounts: Account[];
+  accountBalances: Map<number, number>;
+  onClose: () => void;
+}) {
   const [amount, setAmount] = useState('');
   const [accountId, setAccountId] = useState<number>(accounts[0]?.id ?? 0);
-
-  useEffect(() => {
-    if (!goal) return;
-    setAmount('');
-    setAccountId(accounts[0]?.id ?? 0);
-  }, [goal, accounts]);
-
-  if (!goal) return null;
 
   const activeAccountId = accounts.some((a) => a.id === accountId)
     ? accountId

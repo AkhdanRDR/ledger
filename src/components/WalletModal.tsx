@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Trash2, X } from 'lucide-react';
 import { db, type Account } from '../db/ledgerDb';
 
@@ -9,18 +9,14 @@ interface Props {
 }
 
 export function WalletModal({ open, wallet, onClose }: Props) {
-  const [name, setName] = useState('');
-  const [initialBalance, setInitialBalance] = useState('0');
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!open) return;
-    setName(wallet?.name ?? '');
-    setInitialBalance(String(wallet?.initialBalance ?? 0));
-    setError('');
-  }, [open, wallet]);
-
   if (!open) return null;
+  return <WalletModalForm key={wallet?.id ?? 'new'} wallet={wallet} onClose={onClose} />;
+}
+
+function WalletModalForm({ wallet, onClose }: { wallet: Account | null; onClose: () => void }) {
+  const [name, setName] = useState(wallet?.name ?? '');
+  const [initialBalance, setInitialBalance] = useState(String(wallet?.initialBalance ?? 0));
+  const [error, setError] = useState('');
 
   const isEdit = Boolean(wallet?.id);
 
