@@ -11,9 +11,10 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { db, seedDefaults, type Account } from './db/ledgerDb';
+import { db, seedDefaults, type Account, type SavingsGoal } from './db/ledgerDb';
 import { TransactionModal } from './components/TransactionModal';
 import { WalletModal } from './components/WalletModal';
+import { GoalDepositModal } from './components/GoalDepositModal';
 import { ExpenseChart } from './components/ExpenseChart';
 import { MonthYearPicker } from './components/MonthYearPicker';
 import { exportCSV, exportJSON, importJSON } from './utils/backup';
@@ -26,6 +27,7 @@ export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState<Account | null>(null);
+  const [depositGoal, setDepositGoal] = useState<SavingsGoal | null>(null);
   const [monthFilter, setMonthFilter] = useState(currentMonth());
   const [categoryFilter, setCategoryFilter] = useState<number | 'all'>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -87,12 +89,6 @@ export default function App() {
     const target = Number(prompt('Target nominal (IDR):'));
     if (!target || target <= 0) return;
     await db.savings_goals.add({ name: name.trim(), targetAmount: target, savedAmount: 0 });
-  }
-
-  async function handleContributeGoal(id: number, current: number) {
-    const add = Number(prompt('Tambah tabungan (IDR):'));
-    if (!add || add <= 0) return;
-    await db.savings_goals.update(id, { savedAmount: current + add });
   }
 
   const navItems: { id: Tab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -352,7 +348,7 @@ export default function App() {
                           {formatIDR(g.savedAmount)} / {formatIDR(g.targetAmount)}
                         </span>
                         <button
-                          onClick={() => g.id && handleContributeGoal(g.id, g.savedAmount)}
+                          onClick={() => setDepositGoal(g)}
                           className="rounded border border-border-default px-2.5 py-1 text-[11px] hover:border-accent-blue/50 hover:text-accent-blue"
                         >
                           + Setor
@@ -413,6 +409,13 @@ export default function App() {
         open={walletModalOpen}
         wallet={editingWallet}
         onClose={() => setWalletModalOpen(false)}
+      />
+
+      <GoalDepositModal
+        goal={depositGoal}
+        accounts={accounts}
+        accountBalances={accountBalances}
+        onClose={() => setDepositGoal(null)}
       />
     </div>
   );
