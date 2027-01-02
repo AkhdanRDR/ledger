@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { db, type Account, type Category, type TransactionType } from '../db/ledgerDb';
+import { CategoryCombobox } from './CategoryCombobox';
 
 interface Props {
   open: boolean;
@@ -19,6 +20,10 @@ export function TransactionModal({ open, onClose, accounts, categories }: Props)
 
   if (!open) return null;
 
+  const activeAccountId = accounts.some((a) => a.id === accountId)
+    ? accountId
+    : (accounts[0]?.id ?? 0);
+
   const filteredCategories = categories.filter((c) => c.type === type);
   const activeCategoryId =
     filteredCategories.some((c) => c.id === categoryId)
@@ -28,12 +33,12 @@ export function TransactionModal({ open, onClose, accounts, categories }: Props)
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const numericAmount = Math.round(Number(amount));
-    if (!numericAmount || numericAmount <= 0 || !activeCategoryId || !accountId) return;
+    if (!numericAmount || numericAmount <= 0 || !activeCategoryId || !activeAccountId) return;
 
     await db.transactions.add({
       type,
       amount: numericAmount,
-      accountId,
+      accountId: activeAccountId,
       categoryId: activeCategoryId,
       date,
       note: note.trim(),
@@ -100,7 +105,7 @@ export function TransactionModal({ open, onClose, accounts, categories }: Props)
             <div>
               <label className="hud-label mb-1 block">Akun</label>
               <select
-                value={accountId}
+                value={activeAccountId}
                 onChange={(e) => setAccountId(Number(e.target.value))}
                 className="w-full rounded-[6px] border border-border-default bg-bg-canvas px-2.5 py-2 text-xs text-text-primary outline-none focus:border-accent-blue/60"
               >
@@ -111,15 +116,12 @@ export function TransactionModal({ open, onClose, accounts, categories }: Props)
             </div>
             <div>
               <label className="hud-label mb-1 block">Kategori</label>
-              <select
+              <CategoryCombobox
+                type={type}
+                categories={filteredCategories}
                 value={activeCategoryId}
-                onChange={(e) => setCategoryId(Number(e.target.value))}
-                className="w-full rounded-[6px] border border-border-default bg-bg-canvas px-2.5 py-2 text-xs text-text-primary outline-none focus:border-accent-blue/60"
-              >
-                {filteredCategories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-              </select>
+                onChange={setCategoryId}
+              />
             </div>
           </div>
 
